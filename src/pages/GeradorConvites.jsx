@@ -12,11 +12,13 @@ export default function GerenciarConvites() {
   const [cargos, setCargos] = useState([]);
   const [pastorais, setPastorais] = useState([]); 
   const [convites, setConvites] = useState([]);
+  const [perfis, setPerfis] = useState([]);
   const [loading, setLoading] = useState(false);
 
   // Estados do formulário 
   const [pastoralInput, setPastoralInput] = useState('');
   const [cargoUuidInput, setCargoUuidInput] = useState('');
+  const [nomeConvidadoInput, setNomeConvidadoInput] = useState('');
 
   useEffect(() => {
     carregarDados();
@@ -25,15 +27,17 @@ export default function GerenciarConvites() {
   const carregarDados = async () => {
     setLoading(true);
     try {
-      const [resCargos, resConvites, resPastorais] = await Promise.all([
+      const [resCargos, resConvites, resPastorais, resPerfis] = await Promise.all([
         cargoService.listar(),
         conviteService.listar(),       
-        pastoralService?.listar ? pastoralService.listar() : Promise.resolve({ success: true, data: [] }) 
+        pastoralService?.listar ? pastoralService.listar() : Promise.resolve({ success: true, data: [] }),
+        usuarioService.listar() 
       ]);
 
       if (resCargos.success) setCargos(resCargos.data);
       if (resConvites.success) setConvites(resConvites.data);      
       if (resPastorais.success) setPastorais(resPastorais.data);
+      if (resPerfis.success) setPerfis(resPerfis.data);
     } catch (error) {
       toast.error('Erro ao carregar dados da tela.');
     } finally {
@@ -64,8 +68,8 @@ export default function GerenciarConvites() {
   const handleGerarConvite = async (e) => {
     e.preventDefault();
 
-    if (!cargoUuidInput || !pastoralInput) {
-      toast.warning('Selecione uma pastoral e um cargo.');
+    if (!nomeConvidadoInput.trim() || !cargoUuidInput || !pastoralInput) {
+      toast.warning('Informe o nome do convidado e selecione uma pastoral e um cargo.');
       return;
     }
 
@@ -79,7 +83,6 @@ export default function GerenciarConvites() {
       return;
     }
 
-    // O Auctoritas retorna a entidade Convite com a propriedade "token"
     const tokenConvite = resultadoConvite.data?.token;
 
     if (!tokenConvite) {
@@ -87,9 +90,10 @@ export default function GerenciarConvites() {
       return;
     }
 
-    // 2. Registra a associação no banco do Omnibit
+    // 2. Registra o vínculo no banco do Omnibit
     const resultadoVinculo = await usuarioService.salvarConvite({
       tokenConvite,
+      nomeConvidado: nomeConvidadoInput.trim(),
       cargoUuid: cargoUuidInput,
       pastoralUuid: pastoralInput
     });
@@ -101,9 +105,9 @@ export default function GerenciarConvites() {
       return;
     }
 
-    // 3. Finaliza a operação
     toast.success('Convite gerado com sucesso!');
 
+    setNomeConvidadoInput('');
     setPastoralInput('');
     setCargoUuidInput('');
 
@@ -150,6 +154,21 @@ export default function GerenciarConvites() {
     }
   };
 
+  const convitesVisiveis = convites 
+  .filter((convite) => convite.status !== 'UTILIZADO')
+  .map((convite) => {
+    const token = convite.token || convite.codigo;
+
+    const perfil = perfis.find(
+      (p) => p.tokenConvite === token
+    );
+
+    return {
+      ...convite,
+      perfil
+    };
+  });
+
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-6 font-sans">
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8 space-y-8">
@@ -168,6 +187,23 @@ export default function GerenciarConvites() {
 
         {/* Formulário */}
         <form onSubmit={handleGerarConvite} className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+
+          {/* Nome do convidado */}
+          <div className="md:col-span-4">
+            <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+              Nome do convidado
+            </label>
+
+            <input
+              type="text"
+              value={nomeConvidadoInput}
+              onChange={(e) => setNomeConvidadoInput(e.target.value)}
+              maxLength={120}
+              placeholder="Digite o nome da pessoa"
+              className="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6b2142] text-slate-700"
+              required
+            />
+          </div>
           
           {/* Pastoral */}
           <div className="md:col-span-3">
@@ -238,12 +274,12 @@ export default function GerenciarConvites() {
                 <tr>
                   <td colSpan="6" className="p-8 text-center text-slate-400">Carregando convites...</td>
                 </tr>
-              ) : convites.length === 0 ? (
+                ) : convitesVisiveis.length === 0 ? (
                 <tr>
                   <td colSpan="6" className="p-12 text-center text-[#7ca2bc]">Nenhum convite registrado.</td>
                 </tr>
               ) : (
-                convites.map((convite, index) => {
+                convitesVisiveis.map((convite, index) => {
                   const isAtivo = convite.status === 'PENDENTE';
                   
                   // ALTERAÇÃO: Prioriza o 'codigo' curto gerado pelo backend (ex: 'aB8x9Z2k');
@@ -257,10 +293,10 @@ export default function GerenciarConvites() {
                       {/* Nome com Avatar */}
                       <td className="p-4 flex items-center gap-3">
                         <div className="w-9 h-9 rounded-full bg-[#6b2142] text-white font-bold text-xs flex items-center justify-center shrink-0">
-                          {obterIniciais(convite.nomeConvidado)}
+                          {obterIniciais(convite.perfil?.nomeConvidado)}
                         </div>
                         <span className={`font-bold ${isAtivo ? 'text-slate-800' : 'text-slate-400'}`}>                          
-                          {convite.nomeConvidado || 'Convidado Externo'}
+                          {convite.perfil?.nomeConvidado || 'Convidado Externo'}
                         </span>
                       </td>
 
@@ -268,14 +304,11 @@ export default function GerenciarConvites() {
                       <td className="p-4">
                         <div className="flex flex-col">
                           <span className={`font-bold ${isAtivo ? 'text-slate-700' : 'text-slate-400'}`}>
-                           
-                            {/* {convite.pastoral?.nome || 'Pastoral não informada'} */}
-                          
+                            {convite.perfil?.pastoral?.nome || 'Pastoral não informada'}
                           </span>
+
                           <span className="text-xs text-slate-500">
-                          
-                            {/* {convite.cargo?.nome || 'Cargo'} */}
-                          
+                            {convite.perfil?.cargo?.nome || 'Cargo não informado'}
                           </span>
                         </div>
                       </td>
