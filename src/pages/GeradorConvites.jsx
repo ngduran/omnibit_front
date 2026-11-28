@@ -120,14 +120,15 @@ export default function GerenciarConvites() {
     toast.success('Link de convite copiado!');
   };
 
-  const invalidarConvite = async (id) => {
-    const resultado = await conviteService.invalidar(id);
+  const invalidarConvite = async (token) => {
+    const resultado = await conviteService.invalidar(token);
+
     if (resultado.success) {
-      toast.success('Convite invalidado com sucesso.');
-      carregarDados();
-    } else {
-      toast.error('Erro ao invalidar convite.');
-    }
+        toast.success('Convite invalidado com sucesso.');
+        carregarDados();
+      } else {
+        toast.error('Erro ao invalidar convite.');
+      }
   };
 
   const obterIniciais = (nome) => {
@@ -355,7 +356,7 @@ export default function GerenciarConvites() {
                           
                           <button
                             type="button"                            
-                            onClick={() => invalidarConvite(convite.id || convite.uuid)}
+                            onClick={() => invalidarConvite(tokenVal)}
                             disabled={!isAtivo}
                             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
                               isAtivo 

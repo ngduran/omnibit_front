@@ -44,21 +44,32 @@ export const conviteService = {
       return { success: false, message: mensagemErro };
     }
   },
-
+  
   /**
-   * Invalida um convite existente
-   * @param {string|number} id - ID ou identificador do convite
-   * @returns {Promise<Object>} Resposta da API ou erro tratado
-   */
-  async invalidar(id) {
+ * Invalida um convite existente pelo token
+ * @param {string} token - Token do convite
+ * @returns {Promise<Object>} Resposta da API ou erro tratado
+ */
+  async invalidar(token) {
     try {
-      const response = await apiAuctoritas.patch(`/convites/invalidar/${id}`);
+      const response = await apiAuctoritas.patch(
+        '/convites/invalidar',
+        null,
+        {
+          params: { token }
+        }
+      );
+
       return { success: true, data: response.data };
     } catch (error) {
-      return { 
-        success: false, 
-        message: error.response?.data?.mensagem || error.response?.data || "Erro ao invalidar o convite" 
+      return {
+        success: false,
+        message:
+          error.response?.data?.mensagem ||
+          error.response?.data ||
+          'Erro ao invalidar o convite'
       };
     }
   }
+
 };
