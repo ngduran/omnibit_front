@@ -15,6 +15,7 @@ import CadCadastroIntegrado from './pages/CadCadastroIntegrado';
 // import GerenciarConvites from './pages/GerenciarConvites';
 import GeradorConvites from './pages/GeradorConvites';
 import CadastroPastoral from './pages/CadastroPastoral';
+import GerenciamentoUsuarios from './pages/GerenciamentoUsuarios';
 
 
 // Páginas de rascunho temporárias
@@ -51,7 +52,11 @@ export default function App() {
             
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path="/cargos" element={<ProtectedRoute><Cargos /></ProtectedRoute>} />
-            <Route path="/usuarios" element={<ProtectedRoute><Usuarios /></ProtectedRoute>} />
+            
+            {/* <Route path="/usuarios" element={<ProtectedRoute><Usuarios /></ProtectedRoute>} /> */}
+
+            <Route path="/usuarios" element={<ProtectedRoute><GerenciamentoUsuarios /></ProtectedRoute>} />
+
             <Route path="/cad-cargos" element={<ProtectedRoute><CadastroCargo /></ProtectedRoute>} />
             <Route path="/cad-usuarios" element={<ProtectedRoute><CadastroUsuario /></ProtectedRoute>} />
             <Route path="/integrado" element={<ProtectedRoute><CadCadastroIntegrado /></ProtectedRoute>} />
