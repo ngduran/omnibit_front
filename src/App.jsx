@@ -3,7 +3,9 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import PrivateRoute from './components/PrivateRoute';
 import DashboardLayout from './components/layout/DashboardLayout';
-import Login from './pages/Login';
+
+import Login from './pages/Login4';
+
 import Cargos from './pages/Cargos';
 import { UIProvider } from './context/UIContext'; // Importe o novo provider
 import { Toaster } from 'sonner';
@@ -15,7 +17,8 @@ import CadCadastroIntegrado from './pages/CadCadastroIntegrado';
 // import GerenciarConvites from './pages/GerenciarConvites';
 import GeradorConvites from './pages/GeradorConvites';
 import CadastroPastoral from './pages/CadastroPastoral';
-import GerenciamentoUsuarios from './pages/GerenciamentoUsuarios';
+
+import GerenciamentoUsuarios from './pages/GerenciamentoUsuarios2';
 
 
 // Páginas de rascunho temporárias
